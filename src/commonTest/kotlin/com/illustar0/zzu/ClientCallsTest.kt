@@ -495,6 +495,37 @@ class ClientCallsTest {
     }
 
     @Test
+    fun ecardEncodesRechargeAmountsAsDecimalStrings() = runTest {
+        val transport = FakeTransport { method ->
+            when (method) {
+                "create_recharge_order" -> ORDER_JSON
+                "recharge_config" -> """{"amounts": ["10", "50.50"], "isBrowserPaymentEnabled": true}"""
+                else -> "null"
+            }
+        }
+        val ecard = EcardClient(rpcOver(transport))
+
+        ecard.rechargeEnergy("123456", Decimal.parse("10.50"), RoomId("1-2--3-301"))
+        val order = ecard.createRechargeOrder(Decimal.parse("10.25"))
+        val config = ecard.rechargeConfig()
+
+        assertEquals(Decimal.parse("10.25"), order.amount)
+        assertEquals(listOf(Decimal(10), Decimal.parse("50.50")), config.amounts)
+        assertEquals(
+            listOf(
+                "recharge_energy" to buildJsonObject {
+                    put("paymentPassword", "123456")
+                    put("amount", "10.50")
+                    put("room", "1-2--3-301")
+                },
+                "create_recharge_order" to buildJsonObject { put("amount", "10.25") },
+                "recharge_config" to null,
+            ),
+            transport.calls,
+        )
+    }
+
+    @Test
     fun ecardPassesOrdersBackUntouched() = runTest {
         val order = ZzuJson.decodeFromString<RechargeOrder>(ORDER_JSON)
         val transport = FakeTransport { "[]" }

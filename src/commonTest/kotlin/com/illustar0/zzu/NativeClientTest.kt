@@ -186,7 +186,7 @@ class NativeClientTest {
         }
 
         val tamperedAmount = ZzuJson.decodeFromString<RechargeOrder>(
-            ORDER_JSON.replace("\"amount\": 10", "\"amount\": 20"),
+            ORDER_JSON.replace("\"amount\": \"10.25\"", "\"amount\": \"20.00\""),
         )
         assertFailsWith<ZzuException.InvalidInput> { tamperedAmount.checkoutUrlFor(channel) }
         EcardClient(cas).use { ecard ->
@@ -197,6 +197,27 @@ class NativeClientTest {
             assertFailsWith<ZzuException.InvalidInput> {
                 ecard.preparePayment(order, channel, PaymentContext(payerIp = "not-an-ip"))
             }
+        }
+    }
+
+    @Test
+    fun ecardRechargeValidatesDecimalAmountsLocally() = runTest {
+        val room = RoomId.parse("1-2--3-301")
+        EcardClient(cas).use { ecard ->
+            for (invalid in listOf(Decimal.ZERO, Decimal.parse("-0.01"), Decimal.parse("1.234"))) {
+                assertFailsWith<ZzuException.InvalidInput> { ecard.createRechargeOrder(invalid) }
+                assertFailsWith<ZzuException.InvalidInput> {
+                    ecard.rechargeEnergy("123456", invalid, room)
+                }
+            }
+            val orderFailure = assertFailsWith<ZzuException.Authentication> {
+                ecard.createRechargeOrder(Decimal.parse("10.50"))
+            }
+            assertEquals(AuthenticationErrorKind.NOT_AUTHENTICATED, orderFailure.kind)
+            val energyFailure = assertFailsWith<ZzuException.Authentication> {
+                ecard.rechargeEnergy("123456", Decimal.parse("10.50"), room)
+            }
+            assertEquals(AuthenticationErrorKind.NOT_AUTHENTICATED, energyFailure.kind)
         }
     }
 

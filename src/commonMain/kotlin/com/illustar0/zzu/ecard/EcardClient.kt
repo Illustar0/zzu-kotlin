@@ -154,7 +154,7 @@ public class EcardClient internal constructor(private val rpc: ZzuRpc) : AutoClo
         rpc.fetch("remaining_energy", buildJsonObject { put("room", room?.value) })
 
     /**
-     * 使用校园卡支付密码 [paymentPassword] 从卡余额扣款，为 [room] 充值 [amount] 元（正整数）电费。
+     * 使用校园卡支付密码 [paymentPassword] 从卡余额扣款，为 [room] 充值 [amount] 元电费（须大于 0 且有效小数位不超过 2 位）。
      *
      * 提交前会申请一次性交易号与服务端临时 SM2 公钥，用公钥加密支付参数与随机生成的 SM4 密钥，
      * 并在收到加密响应时用该 SM4 密钥解密。
@@ -162,19 +162,19 @@ public class EcardClient internal constructor(private val rpc: ZzuRpc) : AutoClo
      * 本操作**非幂等**：协程被取消、超时（[ZzuException.Timeout]），或收到 [ZzuException.Decode]（响应缺少 `success` 确认字段）、
      * [ZzuException.Crypto]（加密响应解密失败）时，服务端都可能已受理扣款。此时须先查询 [balance] 或核对 [transactions]，再决定是否重试。
      *
-     * @throws ZzuException.InvalidInput [amount] 小于等于 0 或 [paymentPassword] 为空字符串时。
+     * @throws ZzuException.InvalidInput [amount] 小于等于 0、有效小数位超过 2 位，或 [paymentPassword] 为空字符串时。
      * @throws ZzuException.Authentication 尚未登录或令牌不可用时。
      * @throws ZzuException.Remote 远端拒绝扣款（如密码错误或余额不足）时。
      * @throws ZzuException.Crypto 公钥解析或 SM2/SM4 加解密失败时。
      * @throws ZzuException.Decode 响应缺失确认字段或解析失败时。
      * @throws ZzuException.Timeout 操作超时时。
      */
-    public suspend fun rechargeEnergy(paymentPassword: String, amount: Int, room: RoomId) {
+    public suspend fun rechargeEnergy(paymentPassword: String, amount: Decimal, room: RoomId) {
         rpc.perform(
             "recharge_energy",
             buildJsonObject {
                 put("paymentPassword", paymentPassword)
-                put("amount", amount)
+                put("amount", amount.toPlainString())
                 put("room", room.value)
             },
         )
@@ -191,16 +191,16 @@ public class EcardClient internal constructor(private val rpc: ZzuRpc) : AutoClo
     public suspend fun rechargeConfig(): RechargeConfig = rpc.fetch("recharge_config")
 
     /**
-     * 创建指定整元金额 [amount]（单位为元，须大于 0）的校园卡网页充值订单。
+     * 创建指定金额 [amount]（单位为元，须大于 0 且有效小数位不超过 2 位）的校园卡网页充值订单。
      *
-     * @throws ZzuException.InvalidInput [amount] 小于等于 0 时。
+     * @throws ZzuException.InvalidInput [amount] 小于等于 0 或有效小数位超过 2 位时。
      * @throws ZzuException.Remote 校园卡服务未开放网页收银台充值或远端拒绝下单时。
      * @throws ZzuException.Authentication 尚未登录或令牌不可用时。
      * @throws ZzuException.Decode 返回的订单流水号或金额与请求不一致时。
      * @throws ZzuException.Transport 网络传输失败时。
      */
-    public suspend fun createRechargeOrder(amount: Int): RechargeOrder =
-        rpc.fetch("create_recharge_order", buildJsonObject { put("amount", amount) })
+    public suspend fun createRechargeOrder(amount: Decimal): RechargeOrder =
+        rpc.fetch("create_recharge_order", buildJsonObject { put("amount", amount.toPlainString()) })
 
     /**
      * 查询充值订单 [order] 在学校收银台可用的支付渠道列表。

@@ -31,6 +31,7 @@ import com.illustar0.zzu.ecard.EnergyAccount
 import com.illustar0.zzu.ecard.FormField
 import com.illustar0.zzu.ecard.PaymentAction
 import com.illustar0.zzu.ecard.PaymentCode
+import com.illustar0.zzu.ecard.RechargeConfig
 import com.illustar0.zzu.ecard.RechargeOrder
 import com.illustar0.zzu.ecard.RoomId
 import com.illustar0.zzu.ecard.Transaction
@@ -351,6 +352,19 @@ class ModelDecodingTest {
     }
 
     @Test
+    fun rechargeConfigDecodesDecimalAmounts() {
+        val config = ZzuJson.decodeFromString<RechargeConfig>(
+            """{"amounts": ["10", "50.50", "100"], "isBrowserPaymentEnabled": true}""",
+        )
+
+        assertEquals(
+            listOf(Decimal(10), Decimal.parse("50.50"), Decimal(100)),
+            config.amounts,
+        )
+        assertEquals(true, config.isBrowserPaymentEnabled)
+    }
+
+    @Test
     fun orderSurvivesPersistenceWithItsOpaqueFields() {
         val order = ZzuJson.decodeFromString<RechargeOrder>(ORDER_JSON)
 
@@ -358,7 +372,7 @@ class ModelDecodingTest {
 
         assertEquals(order, restored)
         assertEquals("school-order", restored.id)
-        assertEquals(10, restored.amount)
+        assertEquals(Decimal.parse("10.25"), restored.amount)
     }
 
     @Test

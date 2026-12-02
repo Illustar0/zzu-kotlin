@@ -24,7 +24,6 @@ import kotlinx.serialization.json.JsonClassDiscriminator
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
@@ -168,13 +167,13 @@ public class Transaction(
 /**
  * 校园卡充值面额与网页收银台配置。
  *
- * @property amounts 服务端预设的可选整元充值面额列表，单位为元。
+ * @property amounts 服务端预设的可选充值面额列表，单位为元。
  * @property isBrowserPaymentEnabled 服务端是否开放网页收银台充值。
  */
 @Poko
 @Serializable
 public class RechargeConfig(
-    public val amounts: List<Int>,
+    public val amounts: List<Decimal>,
     public val isBrowserPaymentEnabled: Boolean,
 )
 
@@ -191,7 +190,7 @@ public class RechargeConfig(
 @Serializable(with = RechargeOrderSerializer::class)
 public class RechargeOrder internal constructor(internal val wire: JsonObject) {
     public val id: String = field("id").jsonPrimitive.content
-    public val amount: Int = field("amount").jsonPrimitive.int
+    public val amount: Decimal = Decimal.parse(field("amount").jsonPrimitive.content)
     public val checkoutUrl: String = field("checkoutUrl").jsonPrimitive.content
 
     private fun field(name: String): JsonElement =

@@ -94,11 +94,11 @@ internal const val TIMETABLE_JSON = """{
 }"""
 
 internal const val ORDER_JSON = """{
-    "id": "school-order", "amount": 10, "checkoutUrl": "https://example.test/pay?secret=abc",
+    "id": "school-order", "amount": "10.25", "checkoutUrl": "https://example.test/pay?secret=abc",
     "payment": {
         "orderInfo": {
             "partnerid": "partner", "journo": "school-order", "merchantno": "merchant",
-            "channelno": "103", "txamt": "1000"
+            "channelno": "103", "txamt": "1025"
         },
         "callPaywayid": "", "callAccountid": "",
         "extend": {"accessToken": "test-payment-secret"}
