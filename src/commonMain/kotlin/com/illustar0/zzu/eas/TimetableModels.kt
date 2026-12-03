@@ -31,15 +31,15 @@ import kotlinx.serialization.json.buildJsonObject
 @Serializable
 @Suppress("LongParameterList") // 构造参数与 libzzu 的学时统计 JSON 字段一一对应。
 public class PeriodInfo(
-    public val total: Int,
-    public val weeks: Int? = null,
-    public val periodsPerWeek: Int? = null,
-    public val theory: Int? = null,
-    public val experiment: Int? = null,
-    public val practice: Int? = null,
-    public val design: Int? = null,
-    public val machine: Int? = null,
-    public val test: Int? = null,
+    public val total: Double,
+    public val weeks: Double? = null,
+    public val periodsPerWeek: Double? = null,
+    public val theory: Double? = null,
+    public val experiment: Double? = null,
+    public val practice: Double? = null,
+    public val design: Double? = null,
+    public val machine: Double? = null,
+    public val test: Double? = null,
 )
 
 /**
@@ -234,7 +234,7 @@ public class ExperimentProject(
     public val id: Long,
     public val code: String,
     public val nameZh: String,
-    public val totalPeriods: Int? = null,
+    public val totalPeriods: Double? = null,
 )
 
 /**

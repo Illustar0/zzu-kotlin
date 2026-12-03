@@ -15,6 +15,7 @@ import com.illustar0.zzu.eas.DayPart
 import com.illustar0.zzu.eas.Exam
 import com.illustar0.zzu.eas.ExperimentProject
 import com.illustar0.zzu.eas.GradeState
+import com.illustar0.zzu.eas.PeriodInfo
 import com.illustar0.zzu.eas.ProgramCompletion
 import com.illustar0.zzu.eas.RoomActivityType
 import com.illustar0.zzu.eas.ScheduleState
@@ -103,6 +104,35 @@ class ModelDecodingTest {
         assertEquals(LocalTime(12, 10), customUnit.startTime)
         assertEquals(LocalTime(12, 55, 0, 500_000_000), customUnit.endTime)
         assertEquals(customUnit, ZzuJson.decodeFromString(ZzuJson.encodeToString(customUnit)))
+    }
+
+    @Test
+    fun periodStatisticsAcceptFractionalValues() {
+        val periodInfo = ZzuJson.decodeFromString<PeriodInfo>(
+            """{"total": 32.5, "weeks": 16.5, "periodsPerWeek": 2.5, "theory": 20.5,
+                "experiment": 4.5, "practice": 2.5, "design": 1.5, "machine": 2.0, "test": 1.5}""",
+        )
+        val project = ZzuJson.decodeFromString<ExperimentProject>(
+            """{"id": 9, "code": "E1", "nameZh": "分光计测量", "totalPeriods": 4.5}""",
+        )
+
+        assertEquals(
+            PeriodInfo(
+                total = 32.5,
+                weeks = 16.5,
+                periodsPerWeek = 2.5,
+                theory = 20.5,
+                experiment = 4.5,
+                practice = 2.5,
+                design = 1.5,
+                machine = 2.0,
+                test = 1.5,
+            ),
+            periodInfo,
+        )
+        assertEquals(4.5, project.totalPeriods)
+        assertEquals(periodInfo, ZzuJson.decodeFromString(ZzuJson.encodeToString(periodInfo)))
+        assertEquals(project, ZzuJson.decodeFromString(ZzuJson.encodeToString(project)))
     }
 
     @Test
