@@ -28,3 +28,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "zzu-kotlin"
+
+include(":native-image-test")
