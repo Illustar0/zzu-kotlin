@@ -202,6 +202,7 @@ kotlin {
             dependsOn(jnaMain)
             dependencies {
                 implementation(libs.jna)
+                compileOnly(libs.graalvm.nativeimage)
             }
         }
     }
