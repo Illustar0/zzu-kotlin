@@ -282,6 +282,11 @@ val extractAllDesktopLibzzu = tasks.register<ExtractLibzzu>("extractAllDesktopLi
 
 tasks.named<Jar>("jvmJar") {
     from(extractAllDesktopLibzzu)
+    // R8 与 Nucleus 等工具会读取 JAR 中 META-INF/proguard 下的规则；JNA 保留规则与 AAR 共用一份。
+    from("consumer-rules.pro") {
+        into("META-INF/proguard")
+        rename { "zzu-jna.pro" }
+    }
 }
 
 // 本机 JVM 测试仅按需解压当前平台 1 个动态库；平台没有发布包时不设置库路径，原生集成测试自动跳过。
