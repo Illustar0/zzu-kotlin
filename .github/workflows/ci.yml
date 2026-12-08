@@ -63,3 +63,31 @@ jobs:
             dist/zzu-jvm.jar
           if-no-files-found: error
           compression-level: 0
+
+  native-image:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # 只设置 GRAALVM_HOME，Gradle 仍运行在上一步的 Temurin 上。
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm-community
+          java-version: '25'
+          set-java-home: false
+
+      - name: Run tests in a native image
+        run: ./gradlew :native-image-test:nativeTest
