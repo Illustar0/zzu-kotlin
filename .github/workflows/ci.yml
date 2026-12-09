@@ -45,7 +45,7 @@ jobs:
       - name: Check and assemble artifacts
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: ./gradlew check assembleAndroidMain jvmJar "-PreleaseVersion=$VERSION"
+        run: ./gradlew check assembleAndroidMain jvmJar iosArm64MainKlibrary "-PreleaseVersion=$VERSION"
 
       - name: Stage build artifacts
         env:

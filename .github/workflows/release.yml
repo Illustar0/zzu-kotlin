@@ -77,7 +77,7 @@ jobs:
           java-version: '25'
 
       - name: Check and assemble release artifacts
-        run: ./gradlew check assembleAndroidMain jvmJar "-PreleaseVersion=$VERSION"
+        run: ./gradlew check assembleAndroidMain jvmJar iosArm64MainKlibrary "-PreleaseVersion=$VERSION"
 
       - name: Stage release artifacts
         run: |
