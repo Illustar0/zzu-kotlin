@@ -30,6 +30,9 @@ public class SsoService private constructor(internal val wire: JsonElement) {
         /** 体育场馆预约系统。 */
         public val SPORTS_VENUE_RESERVATION: SsoService = SsoService(JsonPrimitive("sports_venue_reservation"))
 
+        /** 数字后勤平台。 */
+        public val DIGITAL_LOGISTICS: SsoService = SsoService(JsonPrimitive("digital_logistics"))
+
         /** 校长信箱系统。 */
         public val PRESIDENT_MAILBOX: SsoService = SsoService(JsonPrimitive("president_mailbox"))
 
