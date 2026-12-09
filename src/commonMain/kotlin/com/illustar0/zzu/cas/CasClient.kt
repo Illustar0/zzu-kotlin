@@ -267,7 +267,7 @@ public class CasClient internal constructor(
      *
      * - [SsoService.EMAIL]：携带用户令牌请求校园邮箱门户入口，不跟随重定向，直接提取响应头中的 `Location` 跳转地址。
      * - [SsoService.LIBRARY]、[SsoService.LIBRARY_RESERVATION]、[SsoService.LEAVE]、
-     *   [SsoService.SPORTS_VENUE_RESERVATION] 与 [SsoService.DIGITAL_LOGISTICS]：
+     *   [SsoService.SPORTS_VENUE_RESERVATION]、[SsoService.DIGITAL_LOGISTICS] 与 [SsoService.ONLINE_SERVICE_HALL]：
      *   直接在本地拼接 CAS 登录地址、`service` 参数与当前用户令牌的 `idToken` 参数，不发起网络请求。
      * - [SsoService.PRESIDENT_MAILBOX]、[SsoService.ECARD] 与 [SsoService.UndergradEas]：
      *   直接在本地用用户令牌拼接带 `token` 或 `idToken` 参数的目标地址，不发起网络请求。
