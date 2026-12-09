@@ -265,16 +265,18 @@ public class CasClient internal constructor(
     /**
      * 获取当前账号访问指定业务系统 [service] 的单点登录跳转 URL，需已登录。
      *
+     * - [SsoService.EMAIL]：携带用户令牌请求校园邮箱门户入口，不跟随重定向，直接提取响应头中的 `Location` 跳转地址。
+     * - [SsoService.LIBRARY]、[SsoService.LIBRARY_RESERVATION] 与 [SsoService.LEAVE]：
+     *   直接在本地拼接 CAS 登录地址、`service` 参数与当前用户令牌的 `idToken` 参数，不发起网络请求。
      * - [SsoService.PRESIDENT_MAILBOX]、[SsoService.ECARD] 与 [SsoService.UndergradEas]：
      *   直接在本地用用户令牌拼接带 `token` 或 `idToken` 参数的目标地址，不发起网络请求。
-     * - 其余服务：携带用户令牌请求对应门户入口或 CAS 票据签发接口，不跟随重定向，直接提取响应头中的 `Location` 地址。
      *
      * 返回的 URL 携带单点登录票据或用户令牌，切勿写入日志。
      *
      * @throws ZzuException.Authentication 尚未登录或令牌不可用时 `kind` 为
      * [AuthenticationErrorKind.NOT_AUTHENTICATED] 或 [AuthenticationErrorKind.TOKEN_EXPIRED]。
-     * @throws ZzuException.Transport 网络传输失败时。
-     * @throws ZzuException.Http 服务端返回非 2xx/3xx 状态码时。
+     * @throws ZzuException.Transport 请求重定向地址发生网络传输失败时。
+     * @throws ZzuException.Http 请求重定向地址返回非 2xx/3xx 状态码时。
      * @throws ZzuException.Decode 重定向响应缺少非空 `Location` 头或目标 URL 构造失败时。
      */
     public suspend fun serviceSsoUrl(service: SsoService): String =
