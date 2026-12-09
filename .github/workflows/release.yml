@@ -111,6 +111,17 @@ jobs:
       - name: Check and assemble release artifacts
         run: ./gradlew check assembleAndroidMain jvmJar iosArm64MainKlibrary "-PreleaseVersion=$VERSION"
 
+      - name: Publish to Maven Central
+        run: >-
+          ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache
+          "-PreleaseVersion=$VERSION"
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ vars.GPG_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
+
       - name: Stage release artifacts
         run: |
           cp build/outputs/aar/zzu-kotlin.aar zzu-android.aar
@@ -131,17 +142,6 @@ jobs:
             zzu-jvm.jar
           if-no-files-found: error
           compression-level: 0
-
-      - name: Publish to Maven Central
-        run: >-
-          ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache
-          "-PreleaseVersion=$VERSION"
-        env:
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ vars.GPG_KEY_ID }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
-          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
 
   release:
     needs: [prepare, publish]
