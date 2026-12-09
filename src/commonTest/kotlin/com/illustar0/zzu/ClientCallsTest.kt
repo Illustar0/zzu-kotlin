@@ -197,6 +197,7 @@ class ClientCallsTest {
             SsoService.LIBRARY,
             SsoService.LIBRARY_RESERVATION,
             SsoService.LEAVE,
+            SsoService.SPORTS_VENUE_RESERVATION,
             SsoService.PRESIDENT_MAILBOX,
             SsoService.ECARD,
         )
@@ -206,7 +207,15 @@ class ClientCallsTest {
         assertEquals(List(services.size) { url }, urls)
         assertEquals(setOf("service_sso_url"), transport.calls.map { it.first }.toSet())
         assertEquals(
-            listOf("email", "library", "library_reservation", "leave", "president_mailbox", "ecard"),
+            listOf(
+                "email",
+                "library",
+                "library_reservation",
+                "leave",
+                "sports_venue_reservation",
+                "president_mailbox",
+                "ecard",
+            ),
             transport.calls.map { it.second!!["service"]!!.jsonPrimitive.content },
         )
     }

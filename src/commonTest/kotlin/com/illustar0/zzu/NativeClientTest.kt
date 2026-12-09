@@ -100,6 +100,7 @@ class NativeClientTest {
             SsoService.LIBRARY,
             SsoService.LIBRARY_RESERVATION,
             SsoService.LEAVE,
+            SsoService.SPORTS_VENUE_RESERVATION,
             SsoService.PRESIDENT_MAILBOX,
             SsoService.ECARD,
         ).forEach { service ->
